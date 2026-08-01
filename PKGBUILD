@@ -1,5 +1,5 @@
 pkgname=python-browser-git
-pkgver=0.r5.g342ea85
+pkgver=0.r9.g6af5b86
 pkgrel=1
 pkgdesc="QtWebEngine browser with profiles, tabs, bookmarks, and persistent sessions"
 arch=('any')
