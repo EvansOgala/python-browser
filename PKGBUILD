@@ -1,17 +1,14 @@
 pkgname=python-browser-git
 pkgver=0.r5.g342ea85
 pkgrel=1
-pkgdesc="GTK4 system helper dashboard with quick actions and notes"
+pkgdesc="QtWebEngine browser with profiles, tabs, bookmarks, and persistent sessions"
 arch=('any')
 url="https://github.com/EvansOgala/python-browser"
 license=('MIT')
-options=('!strip' '!debug')
 depends=(
   'python'
-  'python-gobject'
-  'gtk4'
-  'xdg-utils'
-  'python-psutil'
+  'pyside6'
+  'qt6-webengine'
 )
 makedepends=('git')
 source=("$pkgname::git+https://github.com/EvansOgala/python-browser.git")
@@ -24,20 +21,20 @@ pkgver() {
     "$(git rev-parse --short HEAD)"
 }
 
-build() {
-  cd "$srcdir/$pkgname"
-  python3 -m PyInstaller --clean --noconfirm --log-level=ERROR PythonBrowser.spec
-}
-
 package() {
   cd "$srcdir/$pkgname"
 
   install -d "$pkgdir/usr/lib/python-browser"
-  cp -a dist/PythonBrowser/. "$pkgdir/usr/lib/python-browser/"
+  install -Dm644 main.py "$pkgdir/usr/lib/python-browser/main.py"
+  install -Dm644 pyside_ui.py "$pkgdir/usr/lib/python-browser/pyside_ui.py"
+  install -Dm644 storage.py "$pkgdir/usr/lib/python-browser/storage.py"
+  install -Dm644 org.evans.PythonBrowser.svg "$pkgdir/usr/lib/python-browser/org.evans.PythonBrowser.svg"
+  install -Dm644 windows/pyside_ui.py "$pkgdir/usr/lib/python-browser/windows/pyside_ui.py"
+  install -Dm644 windows/org.evans.PythonBrowser.svg "$pkgdir/usr/lib/python-browser/windows/org.evans.PythonBrowser.svg"
 
   install -Dm755 /dev/stdin "$pkgdir/usr/bin/python-browser" <<'LAUNCHER'
 #!/bin/sh
-exec /usr/lib/python-browser/PythonBrowser "$@"
+exec /usr/bin/python3 /usr/lib/python-browser/main.py "$@"
 LAUNCHER
 
   install -Dm644 org.evans.PythonBrowser.desktop \

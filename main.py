@@ -1,12 +1,11 @@
 def main():
     try:
-        from ui import PythonBrowserApp
+        from pyside_ui import PythonBrowserQtApp
     except Exception as exc:
         print(exc)
         raise SystemExit(1)
 
-    app = PythonBrowserApp()
-    app.run(None)
+    PythonBrowserQtApp.run_app()
 
 
 if __name__ == "__main__":

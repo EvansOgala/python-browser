@@ -1,16 +1,13 @@
-# Disk Health Monitor
+# Python Browser
 
-Disk health utility for SMART checks, drive status review, and trend history.
+QtWebEngine browser with tabs, profiles, bookmarks, history, downloads, and persistent sign-ins.
 
 ## Features
 
-- Detects local block devices
-- SMART health checks for SATA/SAS drives
-- NVMe SMART log checks for NVMe drives
-- Temperature and health trend snapshots
-- Launch detailed SMART command output in terminal
-- Linux: GTK4 UI
-- Windows: PySide6 UI
+- Multiple persistent browser profiles
+- Tabs with restore-on-launch sessions
+- Bookmarks, history, downloads, and search shortcuts
+- Chromium-based QtWebEngine rendering on Linux and Windows
 
 ## Dependencies
 
@@ -20,11 +17,7 @@ Disk health utility for SMART checks, drive status review, and trend history.
 
 Linux stack:
 
-- GTK4 + PyGObject
-- `smartmontools` (`smartctl`)
-- `nvme-cli` (`nvme`) for NVMe details
-- A supported terminal emulator (`x-terminal-emulator`, `gnome-terminal`, `konsole`, `xfce4-terminal`, `kitty`, `alacritty`, or `xterm`)
-- Optional: `pkexec` for privileged reads without starting the app as root
+- PySide6 with QtWebEngine
 
 Windows stack:
 
@@ -47,20 +40,20 @@ The Windows app can also prompt to relaunch itself as Administrator when SMART a
 #### Arch Linux / Nyarch
 
 ```bash
-sudo pacman -S --needed python python-gobject gtk4 smartmontools nvme-cli polkit xterm
+sudo pacman -S --needed python pyside6 qt6-webengine
 ```
 
 #### Debian / Ubuntu
 
 ```bash
 sudo apt update
-sudo apt install -y python3 python3-gi gir1.2-gtk-4.0 smartmontools nvme-cli policykit-1 xterm
+sudo apt install -y python3-pyside6.qtwebengine
 ```
 
 #### Fedora
 
 ```bash
-sudo dnf install -y python3 python3-gobject gtk4 smartmontools nvme-cli polkit xterm
+sudo dnf install -y python3-pyside6 qt6-qtwebengine
 ```
 
 ## Run from source
@@ -68,15 +61,15 @@ sudo dnf install -y python3 python3-gobject gtk4 smartmontools nvme-cli polkit x
 ### Linux
 
 ```bash
-cd /home/'your username'/Documents/disk-health-monitor
+cd /home/'your username'/Documents/python-browser
 python3 main.py
 ```
 
 ### Windows
 
 ```powershell
-cd C:\Users\your-username\Documents\disk-health-monitor
-py -m pip install PySide6 psutil
+cd C:\Users\your-username\Documents\python-browser
+py -m pip install PySide6 PySide6-Addons
 py main.py
 ```
 
@@ -96,7 +89,7 @@ Install `appimagetool` in `PATH`, or place one of these files in `./tools/`:
 ### Build command
 
 ```bash
-cd /home/'your username'/Documents/disk-health-monitor
+cd /home/'your username'/Documents/python-browser
 chmod +x build-appimage.sh
 ./build-appimage.sh
 ```

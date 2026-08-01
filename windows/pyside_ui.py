@@ -13,6 +13,18 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 from storage import BrowserStorage
 
 
+_DARK_QSS = """
+QWidget { font-family: "Inter", "Segoe UI", sans-serif; font-size: 13px; color: #e6e8eb; }
+QMainWindow, QWidget { background: #202427; } QTabWidget#sidebar { background: #15191b; border-right: 1px solid #343a3d; }
+QLabel { background: transparent; } QLineEdit, QComboBox, QListWidget, QTextEdit { background: #111518; border: 1px solid #343a3d; border-radius: 5px; padding: 7px 9px; selection-background-color: #3673db; }
+QPushButton { background: #111518; border: 1px solid #343a3d; border-radius: 5px; padding: 8px 12px; color: #e6e8eb; font-weight: 600; } QPushButton:hover { background: #242a2e; } QPushButton:default { background: #e00000; border-color: #e00000; color: white; }
+QTabBar::tab { background: #15191b; border: 0; padding: 10px 14px; margin: 2px; } QTabBar::tab:selected { background: #e00000; color: white; border-radius: 4px; } QTabWidget::pane { border: 1px solid #343a3d; background: #15191b; }
+QTabWidget#browserTabs::pane { background: #111518; } QTabWidget#browserTabs QTabBar::tab { background: #111518; border: 1px solid #343a3d; } QTabWidget#browserTabs QTabBar::tab:selected { background: #3673db; }
+QListWidget::item { padding: 8px; border-radius: 4px; } QListWidget::item:hover { background: #242a2e; } QListWidget::item:selected { background: #3673db; color: white; }
+QScrollBar:vertical { background: #15191b; width: 10px; margin: 2px; } QScrollBar::handle:vertical { background: #4b5358; min-height: 24px; border-radius: 4px; }
+"""
+
+
 class BrowserPage(QWebEnginePage):
     def __init__(self, profile: QWebEngineProfile, app: "PythonBrowserQtWindow"):
         super().__init__(profile)
@@ -116,7 +128,9 @@ class PythonBrowserQtWindow(QtWidgets.QMainWindow):
         self.engine_box = QtWidgets.QComboBox()
         self.engine_box.addItem("PySide (Full UI)", "pyside")
         self.engine_box.addItem("WebView2 (Compat)", "webview2")
-        current_engine = self.storage.preferred_engine()
+        current_engine = "pyside"
+        if os.name == "nt" and hasattr(self.storage, "preferred_engine"):
+            current_engine = self.storage.preferred_engine()
         idx = self.engine_box.findData(current_engine)
         self.engine_box.setCurrentIndex(idx if idx >= 0 else 0)
         toolbar.addWidget(self.engine_box)
@@ -134,6 +148,7 @@ class PythonBrowserQtWindow(QtWidgets.QMainWindow):
         outer.addWidget(split, 1)
 
         side_tabs = QtWidgets.QTabWidget()
+        side_tabs.setObjectName("sidebar")
         split.addWidget(side_tabs)
 
         history_tab = QtWidgets.QWidget()
@@ -170,6 +185,7 @@ class PythonBrowserQtWindow(QtWidgets.QMainWindow):
         side_tabs.addTab(bookmarks_tab, "Bookmarks")
 
         self.tabs = QtWidgets.QTabWidget()
+        self.tabs.setObjectName("browserTabs")
         self.tabs.setTabsClosable(True)
         self.tabs.tabCloseRequested.connect(self._close_tab_index)
         self.tabs.currentChanged.connect(self._on_tab_switched)
@@ -665,6 +681,7 @@ class PythonBrowserQtApp:
     def run_app():
         app = QtWidgets.QApplication([])
         app.setStyle("Fusion")
+        app.setStyleSheet(_DARK_QSS)
         win = PythonBrowserQtWindow()
         app.aboutToQuit.connect(win._save_session)
         icon_path = os.path.join(os.path.dirname(__file__), "org.evans.PythonBrowser.svg")
