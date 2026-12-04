@@ -53,14 +53,13 @@ python3 -m PyInstaller \
   --windowed \
   --onedir \
   --name "$APP_NAME" \
-  --hidden-import=pyside_ui \
-  --hidden-import=windows.pyside_ui \
-  --hidden-import=PySide6 \
-  --hidden-import=PySide6.QtCore \
-  --hidden-import=PySide6.QtGui \
-  --hidden-import=PySide6.QtWidgets \
-  --hidden-import=PySide6.QtWebEngineCore \
-  --hidden-import=PySide6.QtWebEngineWidgets \
+  --hidden-import=gi \
+  --hidden-import=gi.overrides.Gtk \
+  --hidden-import=gi.repository.Gtk \
+  --hidden-import=gi.repository.Gdk \
+  --hidden-import=gi.repository.Gio \
+  --hidden-import=gi.repository.GLib \
+  --hidden-import=gi.repository.WebKit \
   "$ENTRY"
 
 mkdir -p "$APPDIR/usr/bin"

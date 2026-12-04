@@ -64,6 +64,7 @@ class BrowserStorage:
 
     def _default_config(self) -> dict:
         return {
+            "theme": "dark",
             "current_profile": "Default",
             "profiles": [
                 {
@@ -122,6 +123,7 @@ class BrowserStorage:
             current = normalized_profiles[0]["name"]
 
         out = {
+            "theme": config.get("theme", "dark") if config.get("theme") in {"dark", "light", "nord", "sunset", "forest"} else "dark",
             "current_profile": current,
             "profiles": normalized_profiles,
         }

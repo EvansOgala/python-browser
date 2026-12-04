@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Python Browser
+Comment=Qt web browser with local profiles and persistent sessions
+Exec=python-browser
+Icon=org.evans.PythonBrowser
+Terminal=false
+Categories=Network;WebBrowser;InfinityLinux;
+StartupNotify=true

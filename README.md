@@ -65,6 +65,8 @@ cd /home/'your username'/Documents/python-browser
 python3 main.py
 ```
 
+For the optional native GNOME browser, install `python-gobject`, `gtk4`, `libadwaita`, and `webkitgtk-6.0`, then run `python3 gtk_main.py`. Packages add a “Python Browser (GNOME)” menu entry and the `python-browser-gtk` command. The Qt interface includes Midnight, Paper, Nord, Sunset, and Forest palettes.
+
 ### Windows
 
 ```powershell

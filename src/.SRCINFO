@@ -1,0 +1,16 @@
+pkgbase = python-browser
+	pkgdesc = A Qt Privacy-first browser
+	pkgver = 0.0.0
+	pkgrel = 1
+	url = https://github.com/EvansOgala/python-browser
+	arch = any
+	license = MIT
+	options = !strip
+	options = !debug
+	depends = python
+	depends = pyside6
+	depends = xdg-utils
+	depends = python-psutil
+	sha256sums = SKIP
+
+pkgname = python-browser

@@ -1,6 +1,6 @@
-pkgname=python-browser-git
-pkgver=0.r9.g6af5b86
-pkgrel=1
+pkgname=python-browser
+pkgver=2.2.0
+pkgrel=3
 pkgdesc="QtWebEngine browser with profiles, tabs, bookmarks, and persistent sessions"
 arch=('any')
 url="https://github.com/EvansOgala/python-browser"
@@ -10,22 +10,26 @@ depends=(
   'pyside6'
   'qt6-webengine'
 )
-makedepends=('git')
-source=("$pkgname::git+https://github.com/EvansOgala/python-browser.git")
-sha256sums=('SKIP')
+conflicts=('python-browser-git')
+optdepends=(
+  'gtk4: GTK interface support'
+  'libadwaita: native libadwaita interface'
+  'python-gobject: GTK and libadwaita bindings'
+  'webkitgtk-6.0: WebKit engine for the GTK browser interface'
+)
 
-pkgver() {
-  cd "$srcdir/$pkgname"
-  printf "0.r%s.g%s" \
-    "$(git rev-list --count HEAD)" \
-    "$(git rev-parse --short HEAD)"
-}
+
 
 package() {
-  cd "$srcdir/$pkgname"
+  cd "$srcdir"
 
   install -d "$pkgdir/usr/lib/python-browser"
+  install -Dm644 gtk_main.py "$pkgdir/usr/lib/python-browser/gtk_main.py"
+  install -Dm644 ui.py "$pkgdir/usr/lib/python-browser/ui.py"
+  install -Dm644 adw_style.py "$pkgdir/usr/lib/python-browser/adw_style.py"
+  install -Dm644 gtk_style.py "$pkgdir/usr/lib/python-browser/gtk_style.py"
   install -Dm644 main.py "$pkgdir/usr/lib/python-browser/main.py"
+  install -Dm644 qt_style.py "$pkgdir/usr/lib/python-browser/qt_style.py"
   install -Dm644 pyside_ui.py "$pkgdir/usr/lib/python-browser/pyside_ui.py"
   install -Dm644 storage.py "$pkgdir/usr/lib/python-browser/storage.py"
   install -Dm644 org.evans.PythonBrowser.svg "$pkgdir/usr/lib/python-browser/org.evans.PythonBrowser.svg"
@@ -39,6 +43,9 @@ LAUNCHER
 
   install -Dm644 org.evans.PythonBrowser.desktop \
     "$pkgdir/usr/share/applications/org.evans.PythonBrowser.desktop"
+  install -Dm644 org.evans.PythonBrowser.Gtk.desktop \
+    "$pkgdir/usr/share/applications/org.evans.PythonBrowser.Gtk.desktop"
+  install -Dm755 python-browser-gtk.sh "$pkgdir/usr/bin/python-browser-gtk"
   install -Dm644 org.evans.PythonBrowser.metainfo.xml \
     "$pkgdir/usr/share/metainfo/org.evans.PythonBrowser.metainfo.xml"
   install -Dm644 org.evans.PythonBrowser.svg \

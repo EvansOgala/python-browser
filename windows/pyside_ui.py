@@ -11,6 +11,7 @@ from PySide6.QtWebEngineCore import QWebEngineDownloadRequest, QWebEnginePage, Q
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
 from storage import BrowserStorage
+from qt_style import THEMES, apply_qt_theme
 
 
 _DARK_QSS = """
@@ -50,6 +51,7 @@ class PythonBrowserQtWindow(QtWidgets.QMainWindow):
         self.bookmark_row_url: dict[int, str] = {}
 
         self._build_ui()
+        self._apply_theme(self.storage.config.get("theme", "dark"))
         self._refresh_profile_dropdown()
         self._switch_profile(self.profile_name, restore_session=True)
 
@@ -61,8 +63,10 @@ class PythonBrowserQtWindow(QtWidgets.QMainWindow):
         outer.setSpacing(8)
 
         self.title_label = QtWidgets.QLabel("Python Browser")
+        self.title_label.setObjectName("pageTitle")
         self.title_label.setStyleSheet("font-size: 26px; font-weight: 700;")
         self.subtitle_label = QtWidgets.QLabel("Tabbed browser with profiles, bookmarks, history, and persistent sessions")
+        self.subtitle_label.setObjectName("subtitle")
         outer.addWidget(self.title_label)
         outer.addWidget(self.subtitle_label)
 
@@ -121,6 +125,14 @@ class PythonBrowserQtWindow(QtWidgets.QMainWindow):
         self.profile_box = QtWidgets.QComboBox()
         self.profile_box.currentIndexChanged.connect(self._on_profile_changed)
         toolbar.addWidget(self.profile_box)
+
+        self.theme_box = QtWidgets.QComboBox()
+        for label, key in (("Midnight", "dark"), ("Paper", "light"), ("Nord", "nord"), ("Sunset", "sunset"), ("Forest", "forest")):
+            self.theme_box.addItem(label, key)
+        theme = self.storage.config.get("theme", "dark")
+        self.theme_box.setCurrentIndex(max(0, self.theme_box.findData(theme)))
+        self.theme_box.currentIndexChanged.connect(lambda index: self._apply_theme(self.theme_box.itemData(index)))
+        toolbar.addWidget(self.theme_box)
 
         self.engine_label = QtWidgets.QLabel("Engine")
         toolbar.addWidget(self.engine_label)
@@ -203,6 +215,15 @@ class PythonBrowserQtWindow(QtWidgets.QMainWindow):
 
     def _set_status(self, text: str):
         self.status_label.setText(text)
+
+    def _apply_theme(self, theme: str):
+        if theme not in THEMES:
+            theme = "dark"
+        self.storage.config["theme"] = theme
+        self.storage.save()
+        app = QtWidgets.QApplication.instance()
+        if app is not None:
+            apply_qt_theme(app, theme)
 
     def _refresh_profile_dropdown(self):
         self.profile_names = self.storage.profile_names() or ["Default"]
@@ -621,6 +642,7 @@ class PythonBrowserQtWindow(QtWidgets.QMainWindow):
     def _build_home_page_html(self) -> str:
         bookmarks = self.storage.list_bookmarks(self.profile_name)[:8]
         history = self.storage.recent_history(self.profile_name, limit=8)
+        theme = THEMES.get(self.storage.config.get("theme", "dark"), THEMES["dark"])
 
         def card_link(url: str, title: str) -> str:
             return "<a class='chip' href='" + html.escape(url) + "'>" + html.escape(title) + "</a>"
@@ -640,15 +662,15 @@ body {{
   font-family: "Segoe UI", sans-serif;
   margin: 0;
   padding: 28px;
-  background: radial-gradient(circle at top, rgba(60,120,255,0.18), transparent 42%), #f3f6fb;
-  color: #1a253d;
+  background: {theme["window"]};
+  color: {theme["text"]};
 }}
 .container {{ max-width: 980px; margin: 0 auto; }}
 .hero h1 {{ margin: 0; font-size: 2rem; }}
 .hero p {{ opacity: 0.8; margin: 0.4rem 0 0; }}
 .grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }}
-.card {{ border-radius: 18px; padding: 14px; border: 1px solid rgba(80,100,140,0.25); background: rgba(255,255,255,0.75); }}
-.chip {{ display: inline-block; margin: 4px 6px 4px 0; padding: 8px 12px; border-radius: 999px; text-decoration: none; border: 1px solid rgba(80,100,140,0.35); color: #1a253d; }}
+.card {{ border-radius: 18px; padding: 14px; border: 1px solid {theme["border"]}; background: {theme["surface"]}; }}
+.chip {{ display: inline-block; margin: 4px 6px 4px 0; padding: 8px 12px; border-radius: 999px; text-decoration: none; border: 1px solid {theme["border"]}; color: {theme["accent"]}; }}
 @media (max-width: 880px) {{ .grid {{ grid-template-columns: 1fr; }} }}
 </style>
 </head>
@@ -681,7 +703,6 @@ class PythonBrowserQtApp:
     def run_app():
         app = QtWidgets.QApplication([])
         app.setStyle("Fusion")
-        app.setStyleSheet(_DARK_QSS)
         win = PythonBrowserQtWindow()
         app.aboutToQuit.connect(win._save_session)
         icon_path = os.path.join(os.path.dirname(__file__), "org.evans.PythonBrowser.svg")

@@ -64,29 +64,12 @@ list row:selected {
 
 
 def install_material_smooth_css(window: Gtk.Window) -> Gtk.CssProvider:
-  # Force dark theme variables for Python Browser (keep dark-only for now)
-  provider = Gtk.CssProvider()
-  css_text = APP_CSS.decode('utf-8')
-  replacements = {
-    '@window_bg_color': '#0f172a',
-    '@accent_bg_color': '#2563eb',
-  }
-  for k, v in replacements.items():
-    css_text = css_text.replace(k, v)
-  provider.load_from_data(css_text.encode('utf-8'))
-
-  # Ensure GTK prefers the dark theme so widgets use dark variants
-  try:
-    gtk_settings = Gtk.Settings.get_default()
-    if gtk_settings is not None:
-      gtk_settings.set_property('gtk-application-prefer-dark-theme', True)
-  except Exception:
-    pass
-
-  display = window.get_display()
-  Gtk.StyleContext.add_provider_for_display(
-    display,
-    provider,
-    Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
-  )
-  return provider
+    provider = Gtk.CssProvider()
+    provider.load_from_data(APP_CSS)
+    display = window.get_display()
+    Gtk.StyleContext.add_provider_for_display(
+        display,
+        provider,
+        Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+    )
+    return provider

@@ -10,25 +10,27 @@ from pathlib import Path
 import gi
 
 try:
+    gi.require_version("Adw", "1")
     gi.require_version("Gtk", "4.0")
     gi.require_version("Gdk", "4.0")
     gi.require_version("WebKit", "6.0")
-    from gi.repository import Gdk, GLib, Gtk, WebKit
+    from gi.repository import Adw, Gdk, GLib, Gtk, WebKit
 except Exception as exc:
     raise ImportError(
-        "Python Browser requires GTK4 + WebKit 6.0 GI bindings.\n"
-        "Install: sudo pacman -S webkitgtk-6.0 python-gobject libsoup3\n"
+        "Python Browser's Adwaita interface requires GTK4, libadwaita, and WebKit 6.0 GI bindings.\n"
+        "Install: sudo pacman -S gtk4 libadwaita webkitgtk-6.0 python-gobject libsoup3\n"
         "Also make sure no WebKit2 (GTK3 namespace) is imported in this process."
     ) from exc
 
+from adw_style import add_status_bar, apply_color_scheme, install_adw_shell
 from gtk_style import install_material_smooth_css
 from storage import BrowserStorage
 
 
-class PythonBrowserApp(Gtk.Application):
+class PythonBrowserApp(Adw.Application):
     def __init__(self):
-        super().__init__(application_id="org.evans.PythonBrowser")
-        self.window: Gtk.ApplicationWindow | None = None
+        super().__init__(application_id="org.evans.PythonBrowser.Gtk")
+        self.window: Adw.ApplicationWindow | None = None
 
         self.storage = BrowserStorage()
         self.profile_name = self.storage.current_profile_name()
@@ -65,29 +67,21 @@ class PythonBrowserApp(Gtk.Application):
         self.window.present()
 
     def _build_ui(self):
-        self.window = Gtk.ApplicationWindow(application=self)
+        Adw.init()
+        self.window = Adw.ApplicationWindow(application=self)
         self.window.set_title("Python Browser")
         self.window.set_default_size(1420, 920)
         self.window.connect("close-request", self._on_close_request)
 
         self.css_provider = install_material_smooth_css(self.window)
+        apply_color_scheme("system")
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         root.set_margin_top(10)
         root.set_margin_bottom(10)
         root.set_margin_start(10)
         root.set_margin_end(10)
-        self.window.set_child(root)
-
-        title = Gtk.Label(label="Python Browser")
-        title.set_xalign(0.0)
-        title.add_css_class("title-2")
-        root.append(title)
-
-        subtitle = Gtk.Label(label="GTK4 browser with tabs, profiles, history, bookmarks, and persistent sign-ins")
-        subtitle.set_xalign(0.0)
-        subtitle.add_css_class("dim-label")
-        root.append(subtitle)
+        toolbar_view, _header = install_adw_shell(self.window, root)
 
         toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         root.append(toolbar)
@@ -166,7 +160,7 @@ class PythonBrowserApp(Gtk.Application):
         self.status_label = Gtk.Label(label="Ready")
         self.status_label.set_xalign(0.0)
         self.status_label.add_css_class("dim-label")
-        root.append(self.status_label)
+        add_status_bar(toolbar_view, self.status_label)
 
         key_controller = Gtk.EventControllerKey()
         key_controller.connect("key-pressed", self._on_key_pressed)
